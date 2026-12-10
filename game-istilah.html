@@ -7,9 +7,9 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   
-  <!-- Firebase SDK (Compat v9 agar ringan & mudah diintegrasikan dengan struktur GitHub Pages) -->
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <!-- Firebase SDK (Samakan versi & Firestore dengan index.html / script.js) -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
   <style>
     body {
@@ -73,12 +73,10 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <!-- Tombol Leaderboard -->
         <button onclick="openModal('leaderboardModal')" class="px-3 py-2 rounded-xl bg-amber-100 text-amber-800 font-bold text-xs flex items-center gap-1.5 hover:bg-amber-200 active:scale-95 transition shadow-sm">
           <span>🏆</span>
           <span>Peringkat</span>
         </button>
-        <!-- Tombol Tambah Soal (Guru/Operator) -->
         <button onclick="openAdminModal()" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-sky-600 font-extrabold text-lg flex items-center justify-center hover:bg-sky-50 active:scale-95 transition shadow-sm" title="Tambah Soal (Guru/Operator)">
           +
         </button>
@@ -94,9 +92,9 @@
         <div>
           <div class="flex items-center gap-1.5">
             <p id="playerNameDisplay" class="font-bold text-sm text-slate-800">Siswa SMAN 2</p>
-            <button onclick="openModal('profileModal')" class="text-[11px] text-sky-600 font-semibold underline">Ubah</button>
+            <button id="btnEditProfile" onclick="openModal('profileModal')" class="text-[11px] text-sky-600 font-semibold underline">Ubah</button>
           </div>
-          <p id="playerClassDisplay" class="text-xs text-slate-500">Kelas Umum • <span id="dbStatusBadge" class="text-emerald-600 font-semibold">Bank Soal Aktif</span></p>
+          <p id="playerClassDisplay" class="text-xs text-slate-500">Kelas Umum • <span id="dbStatusBadge" class="text-emerald-600 font-semibold">Firestore Aktif</span></p>
         </div>
       </div>
       <div class="text-right">
@@ -115,8 +113,6 @@
 
     <!-- KARTU GAME UTAMA -->
     <main id="gameCard" class="glass-card rounded-3xl p-5 shadow-lg border border-white relative overflow-hidden">
-      
-      <!-- Header Kartu Soal -->
       <div class="flex items-center justify-between mb-4">
         <span id="questionCategory" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-600 border border-indigo-100">
           IPA & Sains
@@ -127,17 +123,12 @@
         </div>
       </div>
 
-      <!-- Indikator Panjang Kata (Kotak Huruf) -->
       <div class="mb-5 text-center">
         <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Jumlah Huruf (<span id="letterCount">0</span> Huruf)</p>
-        <div id="letterBoxes" class="flex flex-wrap justify-center gap-1.5">
-          <!-- Kotak huruf di-render JS -->
-        </div>
+        <div id="letterBoxes" class="flex flex-wrap justify-center gap-1.5"></div>
       </div>
 
-      <!-- DAFTAR PETUNJUK BERTINGKAT -->
       <div class="space-y-2.5 mb-5" id="cluesContainer">
-        <!-- Petunjuk 1 -->
         <div class="p-3.5 rounded-2xl bg-sky-50/80 border border-sky-200 animate-pop">
           <div class="flex items-center justify-between mb-1">
             <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-700">💡 Petunjuk 1 (100 Poin)</span>
@@ -145,7 +136,6 @@
           <p id="clue1Text" class="text-sm font-medium text-slate-800 leading-relaxed">Memuat petunjuk...</p>
         </div>
 
-        <!-- Petunjuk 2 -->
         <div id="clue2Box" class="p-3.5 rounded-2xl bg-slate-100 border border-slate-200 transition-all">
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">🔒 Petunjuk 2 (Turun jadi 70 Poin)</span>
@@ -156,7 +146,6 @@
           <p id="clue2Text" class="hidden text-sm font-medium text-slate-800 leading-relaxed mt-1.5"></p>
         </div>
 
-        <!-- Petunjuk 3 -->
         <div id="clue3Box" class="p-3.5 rounded-2xl bg-slate-100 border border-slate-200 transition-all">
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">🔒 Petunjuk 3 (Turun jadi 40 Poin)</span>
@@ -168,10 +157,8 @@
         </div>
       </div>
 
-      <!-- FEEDBACK PESAN -->
       <div id="feedbackBox" class="hidden mb-4 p-3 rounded-xl text-center text-sm font-bold"></div>
 
-      <!-- FORM INPUT JAWABAN -->
       <form id="answerForm" onsubmit="checkAnswer(event)" class="space-y-3">
         <div class="relative">
           <input 
@@ -191,15 +178,12 @@
           </button>
         </div>
       </form>
-
     </main>
 
-    <!-- STATISTIK SINGKAT -->
     <div class="mt-4 flex justify-between items-center px-2 text-xs text-slate-500 font-medium">
       <span>Terjawab: <strong id="solvedCount" class="text-slate-800">0</strong> istilah</span>
       <span>Streak Benar: <strong id="streakCount" class="text-amber-600">0 🔥</strong></span>
     </div>
-
   </div>
 
   <!-- MODAL PROFIL SISWA -->
@@ -216,14 +200,18 @@
         <div>
           <label class="text-xs font-bold text-slate-700 block mb-1">Kelas</label>
           <select id="inputPlayerClass" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:border-sky-500 focus:outline-none bg-white">
-            <option value="X-1">Kelas X-1</option>
-            <option value="X-2">Kelas X-2</option>
-            <option value="X-3">Kelas X-3</option>
-            <option value="XI-IPA 1">Kelas XI-IPA 1</option>
-            <option value="XI-IPA 2">Kelas XI-IPA 2</option>
-            <option value="XI-IPS 1">Kelas XI-IPS 1</option>
-            <option value="XII-IPA 1">Kelas XII-IPA 1</option>
-            <option value="XII-IPS 1">Kelas XII-IPS 1</option>
+            <option value="X.A">Kelas X.A</option>
+            <option value="X.B">Kelas X.B</option>
+            <option value="X.C">Kelas X.C</option>
+            <option value="X.D">Kelas X.D</option>
+            <option value="XI.A">Kelas XI.A</option>
+            <option value="XI.B">Kelas XI.B</option>
+            <option value="XI.C">Kelas XI.C</option>
+            <option value="XI.D">Kelas XI.D</option>
+            <option value="XII.A">Kelas XII.A</option>
+            <option value="XII.B">Kelas XII.B</option>
+            <option value="XII.C">Kelas XII.C</option>
+            <option value="XII.D">Kelas XII.D</option>
             <option value="Guru / Staf">Guru / Staf SMAN 2 BAYAN</option>
           </select>
         </div>
@@ -246,11 +234,7 @@
         </div>
         <button onclick="closeModal('leaderboardModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
       </div>
-      
-      <div id="leaderboardList" class="space-y-2 overflow-y-auto flex-1 pr-1 my-2">
-        <!-- Daftar ranking di-render JS -->
-      </div>
-
+      <div id="leaderboardList" class="space-y-2 overflow-y-auto flex-1 pr-1 my-2"></div>
       <button onclick="closeModal('leaderboardModal')" class="mt-3 w-full py-2.5 rounded-xl bg-sky-600 text-white font-bold text-xs">Tutup</button>
     </div>
   </div>
@@ -261,14 +245,14 @@
       <div class="flex items-center justify-between mb-3">
         <div>
           <h2 class="text-lg font-extrabold text-slate-900">➕ Tambah Istilah Baru</h2>
-          <p class="text-xs text-slate-500">Soal langsung masuk ke database & bisa dimainkan siswa.</p>
+          <p class="text-xs text-slate-500">Soal langsung masuk ke Firestore & bisa dimainkan siswa.</p>
         </div>
         <button onclick="closeModal('adminModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
       </div>
 
       <form onsubmit="submitNewQuestion(event)" class="space-y-3">
         <div>
-          <label class="text-xs font-bold text-slate-700 block mb-1">Kata Kunci / Istilah Jawaban (1 Kata)</label>
+          <label class="text-xs font-bold text-slate-700 block mb-1">Kata Kunci / Istilah Jawaban</label>
           <input type="text" id="newWord" required placeholder="Contoh: FOTOSINTESIS" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-bold uppercase focus:border-sky-500 focus:outline-none">
         </div>
         <div>
@@ -292,7 +276,7 @@
           <input type="text" id="newClue3" required placeholder="Contoh: Terjadi pada klorofil daun tumbuhan hijau." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:border-sky-500 focus:outline-none">
         </div>
 
-        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md transition">
+        <button type="submit" id="btnSaveQuestion" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md transition">
           Simpan ke Bank Soal 🚀
         </button>
       </form>
@@ -301,27 +285,25 @@
 
   <script>
     // =========================================================================
-    // 1. KONFIGURASI FIREBASE (Ganti dengan config Firebase SMAN 2 BAYAN kamu)
+    // 1. KONFIGURASI CLOUD FIRESTORE SMAN 2 BAYAN
     // =========================================================================
     const firebaseConfig = {
-    apiKey: "AIzaSyCKG-pHGN3Wz7X9q9BnSL-dChSNX87EpyY",
-    authDomain: "e-learning-sman-2-bayan.firebaseapp.com",
-    projectId: "e-learning-sman-2-bayan",
-    storageBucket: "e-learning-sman-2-bayan.firebasestorage.app",
-    messagingSenderId: "715837451881",
-    appId: "1:715837451881:web:48540594fe89d36d8c3cf8",
-    measurementId: "G-TTVZ22Z4H5"
+      apiKey: "AIzaSyCKG-pHGN3Wz7X9q9BnSL-dChSNX87EpyY",
+      authDomain: "e-learning-sman-2-bayan.firebaseapp.com",
+      projectId: "e-learning-sman-2-bayan",
+      storageBucket: "e-learning-sman-2-bayan.firebasestorage.app",
+      messagingSenderId: "715837451881",
+      appId: "1:715837451881:web:48540594fe89d36d8c3cf8",
+      measurementId: "G-TTVZ22Z4H5"
     };
 
     let db = null;
     let isFirebaseReady = false;
 
     try {
-      if (firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("ISI_API_KEY")) {
-        firebase.initializeApp(firebaseConfig);
-        db = firebase.database();
-        isFirebaseReady = true;
-      }
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
+      isFirebaseReady = true;
     } catch (err) {
       console.warn("Mode Offline/Lokal aktif:", err);
     }
@@ -423,7 +405,7 @@
     ];
 
     // =========================================================================
-    // 3. STATE & EFEK SUARA (WEB AUDIO API)
+    // 3. STATE, SESI PORTAL & EFEK SUARA
     // =========================================================================
     let allQuestions = [...defaultQuestions];
     let filteredQuestions = [...allQuestions];
@@ -434,12 +416,12 @@
     let totalScore = parseInt(localStorage.getItem("s2b_game_score") || "0", 10);
     let streak = 0;
 
-    let playerProfile = JSON.parse(localStorage.getItem("s2b_player_profile") || "null") || {
-      name: localStorage.getItem("namaSiswa") || "Siswa SMAN 2",
-      kelas: localStorage.getItem("kelasSiswa") || "Kelas X-1"
-    };
+    // Sinkronisasi otomatis dengan akun yang sedang login di portal SMAN 2 BAYAN
+    const portalSession = JSON.parse(sessionStorage.getItem("sman2bayan_session") || "null");
+    let playerProfile = portalSession && portalSession.role !== "Tamu"
+      ? { name: portalSession.nama, kelas: portalSession.sub || portalSession.role, uid: portalSession.uid }
+      : (JSON.parse(localStorage.getItem("s2b_player_profile") || "null") || { name: "Siswa SMAN 2", kelas: "X.A" });
 
-    // Efek Suara Sintetis Ringan (Tanpa file MP3 eksternal)
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     function playTone(type) {
       if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -451,9 +433,9 @@
 
       if (type === 'correct') {
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(523.25, now); // C5
-        osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
-        osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.1);
+        osc.frequency.setValueAtTime(783.99, now + 0.2);
         gain.gain.setValueAtTime(0.2, now);
         gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
         osc.start(now);
@@ -478,10 +460,9 @@
     }
 
     // =========================================================================
-    // 4. INISIALISASI & SINKRONISASI DATABASE
+    // 4. INISIALISASI & SINKRONISASI FIRESTORE
     // =========================================================================
     window.addEventListener("DOMContentLoaded", () => {
-      // Animasi Splash Screen
       setTimeout(() => { document.getElementById("splashBar").style.width = "100%"; }, 150);
       setTimeout(() => {
         const splash = document.getElementById("splashScreen");
@@ -492,22 +473,20 @@
       updateProfileUI();
       updateScoreUI();
 
-      // Muat soal tambahan dari localStorage & Firebase
       const localCustom = JSON.parse(localStorage.getItem("s2b_custom_questions") || "[]");
       if (localCustom.length > 0) {
         allQuestions = [...defaultQuestions, ...localCustom];
       }
 
       if (isFirebaseReady && db) {
-        document.getElementById("dbStatusBadge").textContent = "Online Sync";
-        db.ref("game_istilah/soal").on("value", (snapshot) => {
-          const data = snapshot.val();
-          if (data) {
-            const fbQuestions = Object.values(data);
+        db.collection("game_istilah_soal").onSnapshot((snapshot) => {
+          const fbQuestions = [];
+          snapshot.forEach((doc) => fbQuestions.push(doc.data()));
+          if (fbQuestions.length > 0) {
             allQuestions = [...defaultQuestions, ...fbQuestions];
             filterQuestions();
           }
-        });
+        }, (err) => console.warn("Gagal sinkron soal Firestore:", err));
       }
 
       filterQuestions();
@@ -515,7 +494,7 @@
 
     function updateProfileUI() {
       document.getElementById("playerNameDisplay").textContent = playerProfile.name;
-      document.getElementById("playerClassDisplay").innerHTML = `${playerProfile.kelas} • <span id="dbStatusBadge" class="text-emerald-600 font-semibold">${isFirebaseReady ? 'Online Sync' : 'Mode Siap'}</span>`;
+      document.getElementById("playerClassDisplay").innerHTML = `${playerProfile.kelas} • <span id="dbStatusBadge" class="text-emerald-600 font-semibold">${isFirebaseReady ? 'Firestore Sync' : 'Mode Lokal'}</span>`;
       const initials = playerProfile.name.split(" ").map(n => n[0]).join("").substring(0, 2).toUpperCase();
       document.getElementById("playerAvatar").textContent = initials || "S2";
     }
@@ -552,22 +531,16 @@
     }
 
     function loadNextQuestion() {
-      // Prioritaskan soal yang belum pernah dijawab
       let unsolved = filteredQuestions.filter(q => !solvedWords.includes(q.word.toUpperCase()));
-      if (unsolved.length === 0) {
-        // Jika semua soal di kategori ini sudah selesai, acak ulang
-        unsolved = filteredQuestions;
-      }
+      if (unsolved.length === 0) unsolved = filteredQuestions;
       const randomIndex = Math.floor(Math.random() * unsolved.length);
       currentQuestion = unsolved[randomIndex];
       currentClueStep = 1;
 
-      // Reset UI Kartu Soal
       document.getElementById("questionCategory").textContent = currentQuestion.category;
       document.getElementById("potentialPoints").textContent = "100";
       document.getElementById("clue1Text").textContent = currentQuestion.clues[0];
 
-      // Reset Petunjuk 2 & 3
       document.getElementById("clue2Text").classList.add("hidden");
       document.getElementById("clue2Text").textContent = currentQuestion.clues[1];
       document.getElementById("btnReveal2").classList.remove("hidden");
@@ -578,20 +551,24 @@
       document.getElementById("btnReveal3").classList.remove("hidden");
       document.getElementById("clue3Box").className = "p-3.5 rounded-2xl bg-slate-100 border border-slate-200 transition-all";
 
-      // Render Kotak Huruf
       const cleanWord = currentQuestion.word.trim().toUpperCase();
-      document.getElementById("letterCount").textContent = cleanWord.length;
+      const letterOnlyLen = cleanWord.replace(/\s+/g, "").length;
+      document.getElementById("letterCount").textContent = letterOnlyLen;
       const boxesContainer = document.getElementById("letterBoxes");
       boxesContainer.innerHTML = "";
       for (let i = 0; i < cleanWord.length; i++) {
+        if (cleanWord[i] === " ") {
+          const spacer = document.createElement("div");
+          spacer.className = "w-3";
+          boxesContainer.appendChild(spacer);
+          continue;
+        }
         const box = document.createElement("div");
         box.className = "w-7 h-8 sm:w-8 sm:h-9 rounded-lg bg-white border-2 border-sky-200 flex items-center justify-center font-extrabold text-sm text-sky-700 shadow-xs";
-        // Beri bantuan huruf pertama jika panjang kata >= 8 huruf
-        box.textContent = (i === 0 && cleanWord.length >= 8) ? cleanWord[0] : "";
+        box.textContent = (i === 0 && letterOnlyLen >= 8) ? cleanWord[0] : "";
         boxesContainer.appendChild(box);
       }
 
-      // Reset Input & Feedback
       const input = document.getElementById("answerInput");
       input.value = "";
       input.disabled = false;
@@ -608,7 +585,7 @@
         document.getElementById("clue2Text").classList.remove("hidden");
         document.getElementById("clue2Box").className = "p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200 animate-pop";
       } else if (step === 3) {
-        if (currentClueStep < 2) revealClue(2); // Buka petunjuk 2 sekalian jika lompat ke 3
+        if (currentClueStep < 2) revealClue(2);
         currentClueStep = 3;
         document.getElementById("potentialPoints").textContent = "40";
         document.getElementById("btnReveal3").classList.add("hidden");
@@ -620,8 +597,8 @@
     function checkAnswer(e) {
       e.preventDefault();
       const input = document.getElementById("answerInput");
-      const userAnswer = input.value.trim().toUpperCase();
-      const correctWord = currentQuestion.word.trim().toUpperCase();
+      const userAnswer = input.value.trim().toUpperCase().replace(/\s+/g, " ");
+      const correctWord = currentQuestion.word.trim().toUpperCase().replace(/\s+/g, " ");
       const feedback = document.getElementById("feedbackBox");
 
       if (!userAnswer) return;
@@ -635,15 +612,14 @@
           solvedWords.push(correctWord);
         }
 
-        // Simpan ke LocalStorage & Firebase Leaderboard
         localStorage.setItem("s2b_game_score", totalScore);
         localStorage.setItem("s2b_solved_words", JSON.stringify(solvedWords));
-        syncScoreToFirebase();
+        syncScoreToFirestore();
         updateScoreUI();
 
-        // Tampilkan semua huruf di kotak
         const boxes = document.getElementById("letterBoxes").children;
         for (let i = 0; i < correctWord.length; i++) {
+          if (correctWord[i] === " ") continue;
           boxes[i].textContent = correctWord[i];
           boxes[i].className = "w-7 h-8 sm:w-8 sm:h-9 rounded-lg bg-emerald-500 border-2 border-emerald-600 flex items-center justify-center font-extrabold text-sm text-white shadow-sm animate-pop";
         }
@@ -653,17 +629,14 @@
         feedback.classList.remove("hidden");
         input.disabled = true;
 
-        setTimeout(() => {
-          loadNextQuestion();
-        }, 1600);
-
+        setTimeout(() => loadNextQuestion(), 1600);
       } else {
         playTone('wrong');
         streak = 0;
         updateScoreUI();
         const card = document.getElementById("gameCard");
         card.classList.remove("animate-shake");
-        void card.offsetWidth; // trigger reflow
+        void card.offsetWidth;
         card.classList.add("animate-shake");
 
         feedback.className = "mb-4 p-3 rounded-xl text-center text-xs font-bold bg-rose-100 text-rose-700 border border-rose-200";
@@ -680,24 +653,22 @@
       feedback.innerHTML = `Jawabannya adalah: <span class="text-sky-700 font-extrabold">${currentQuestion.word.toUpperCase()}</span>`;
       feedback.classList.remove("hidden");
 
-      setTimeout(() => {
-        loadNextQuestion();
-      }, 1400);
+      setTimeout(() => loadNextQuestion(), 1400);
     }
 
     // =========================================================================
-    // 6. LEADERBOARD, PROFIL & TAMBAH SOAL
+    // 6. LEADERBOARD, PROFIL & TAMBAH SOAL (FIRESTORE)
     // =========================================================================
-    function syncScoreToFirebase() {
+    function syncScoreToFirestore() {
       if (!isFirebaseReady || !db) return;
-      const safeKey = playerProfile.name.replace(/[.#$\[\]]/g, "_") + "_" + playerProfile.kelas.replace(/\s+/g, "");
-      db.ref("game_istilah/leaderboard/" + safeKey).set({
+      const safeId = (playerProfile.uid || (playerProfile.name + "_" + playerProfile.kelas)).replace(/[^a-zA-Z0-9_-]/g, "_");
+      db.collection("game_istilah_leaderboard").doc(safeId).set({
         name: playerProfile.name,
         kelas: playerProfile.kelas,
         score: totalScore,
         solved: solvedWords.length,
-        updatedAt: Date.now()
-      });
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true }).catch((err) => console.warn("Gagal simpan skor:", err));
     }
 
     function openModal(id) {
@@ -718,10 +689,10 @@
       const nameVal = document.getElementById("inputPlayerName").value.trim();
       const classVal = document.getElementById("inputPlayerClass").value;
       if (!nameVal) return alert("Nama tidak boleh kosong!");
-      playerProfile = { name: nameVal, kelas: classVal };
+      playerProfile = { ...playerProfile, name: nameVal, kelas: classVal };
       localStorage.setItem("s2b_player_profile", JSON.stringify(playerProfile));
       updateProfileUI();
-      syncScoreToFirebase();
+      syncScoreToFirestore();
       closeModal("profileModal");
     }
 
@@ -730,21 +701,16 @@
       listEl.innerHTML = `<p class="text-xs text-center text-slate-400 py-4">Memuat peringkat...</p>`;
 
       if (isFirebaseReady && db) {
-        db.ref("game_istilah/leaderboard").orderByChild("score").limitToLast(20).once("value", (snap) => {
-          const val = snap.val();
-          let players = val ? Object.values(val) : [];
-          players.sort((a, b) => b.score - a.score);
-          displayRankingHTML(players);
-        });
-      } else {
-        // Fallback Leaderboard lokal jika Firebase belum dihubungkan
-        const dummyPlayers = [
-          { name: playerProfile.name + " (Kamu)", kelas: playerProfile.kelas, score: totalScore, isMe: true },
-          { name: "Baiq Rina", kelas: "XII-IPA 1", score: 470 },
-          { name: "Lalu Rizky", kelas: "XI-IPA 2", score: 340 },
-          { name: "Nadia Putri", kelas: "X-1", score: 210 }
-        ].sort((a, b) => b.score - a.score);
-        displayRankingHTML(dummyPlayers);
+        db.collection("game_istilah_leaderboard")
+          .orderBy("score", "desc")
+          .limit(20)
+          .get()
+          .then((snap) => {
+            const players = [];
+            snap.forEach((doc) => players.push(doc.data()));
+            displayRankingHTML(players);
+          })
+          .catch(() => displayRankingHTML([]));
       }
     }
 
@@ -756,14 +722,14 @@
       }
       listEl.innerHTML = players.map((p, idx) => {
         const medal = idx === 0 ? "🥇" : (idx === 1 ? "🥈" : (idx === 2 ? "🥉" : `#${idx + 1}`));
-        const highlight = p.name.includes(playerProfile.name) ? "bg-sky-50 border-sky-300" : "bg-slate-50 border-slate-100";
+        const highlight = p.name === playerProfile.name ? "bg-sky-50 border-sky-300" : "bg-slate-50 border-slate-100";
         return `
           <div class="flex items-center justify-between p-3 rounded-2xl border ${highlight}">
             <div class="flex items-center gap-3">
               <span class="w-7 text-center font-extrabold text-sm">${medal}</span>
               <div>
                 <p class="font-bold text-xs text-slate-800">${p.name}</p>
-                <p class="text-[10px] text-slate-500">${p.kelas}</p>
+                <p class="text-[10px] text-slate-500">${p.kelas} • ${p.solved || 0} istilah</p>
               </div>
             </div>
             <span class="font-extrabold text-sm text-sky-600">${p.score} pts</span>
@@ -773,6 +739,11 @@
     }
 
     function openAdminModal() {
+      // Otomatis izinkan jika sudah login sebagai Guru / Operator di portal
+      if (portalSession && ["Operator", "Guru", "Guru / Staf"].includes(portalSession.role)) {
+        openModal("adminModal");
+        return;
+      }
       const pin = prompt("Masukkan PIN Guru / Operator untuk menambah soal (Default: 1234):");
       if (pin === "1234") {
         openModal("adminModal");
@@ -783,29 +754,33 @@
 
     function submitNewQuestion(e) {
       e.preventDefault();
+      const btn = document.getElementById("btnSaveQuestion");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+
       const newQ = {
-        word: document.getElementById("newWord").value.trim().toUpperCase().replace(/\s+/g, ""),
+        word: document.getElementById("newWord").value.trim().toUpperCase().replace(/\s+/g, " "),
         category: document.getElementById("newCategory").value,
         clues: [
           document.getElementById("newClue1").value.trim(),
           document.getElementById("newClue2").value.trim(),
           document.getElementById("newClue3").value.trim()
-        ]
+        ],
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
       };
 
       if (isFirebaseReady && db) {
-        db.ref("game_istilah/soal").push(newQ);
-      } else {
-        const localCustom = JSON.parse(localStorage.getItem("s2b_custom_questions") || "[]");
-        localCustom.push(newQ);
-        localStorage.setItem("s2b_custom_questions", JSON.stringify(localCustom));
-        allQuestions.push(newQ);
+        db.collection("game_istilah_soal").add(newQ).then(() => {
+          e.target.reset();
+          closeModal("adminModal");
+          alert("✅ Soal baru berhasil disimpan ke Cloud Firestore!");
+        }).catch((err) => {
+          alert("Gagal menyimpan soal: " + err.message);
+        }).finally(() => {
+          btn.disabled = false;
+          btn.textContent = "Simpan ke Bank Soal 🚀";
+        });
       }
-
-      e.target.reset();
-      closeModal("adminModal");
-      alert("✅ Soal baru berhasil ditambahkan ke bank soal!");
-      filterQuestions();
     }
   </script>
 </body>
