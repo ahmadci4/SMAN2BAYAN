@@ -63,12 +63,12 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
           </svg>
         </a>
-        <div onclick="openModal('profileModal')" class="cursor-pointer">
+        <div id="profileTriggerBox" onclick="handleProfileClick()" class="cursor-pointer">
           <div class="flex items-center gap-1.5">
             <span id="playerNameDisplay" class="font-extrabold text-sm text-slate-900">Siswa SMAN 2</span>
             <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 font-bold" id="playerClassBadge">X.A</span>
           </div>
-          <span class="text-[11px] text-slate-500 block">Ketuk untuk ubah nama</span>
+          <span id="profileSubLabel" class="text-[11px] text-slate-500 block">Ketuk untuk ubah nama</span>
         </div>
       </div>
 
@@ -90,7 +90,7 @@
       </div>
     </header>
 
-    <!-- FILTER MATA PELAJARAN (RINGKAS) -->
+    <!-- FILTER MATA PELAJARAN -->
     <div class="flex gap-1.5 overflow-x-auto pb-2 mb-4 no-scrollbar" id="categoryFilter">
       <button onclick="setCategory('SEMUA')" data-cat="SEMUA" class="cat-btn active px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white whitespace-nowrap transition">Semua Mapel</button>
       <button onclick="setCategory('IPA & Sains')" data-cat="IPA & Sains" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 whitespace-nowrap transition">IPA & Sains</button>
@@ -99,14 +99,12 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- ZONA 1: PAPAN PERTANYAAN UTAMA (SANGAT MENONJOL & KONTRAS TINGGI)     -->
+    <!-- ZONA 1: PAPAN PERTANYAAN UTAMA                                        -->
     <!-- ===================================================================== -->
     <section id="questionHeroCard" class="rounded-3xl bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-700 text-white p-6 sm:p-7 shadow-xl shadow-blue-200/80 mb-5 relative overflow-hidden">
-      <!-- Dekorasi Cahaya Latar -->
       <div class="absolute -top-12 -right-12 w-40 h-40 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
       <div class="absolute -bottom-14 -left-10 w-36 h-36 rounded-full bg-amber-300/15 blur-xl pointer-events-none"></div>
 
-      <!-- Baris Label Mapel & Potensi Poin -->
       <div class="flex items-center justify-between gap-2 mb-5 relative z-10">
         <span id="questionCategory" class="px-3 py-1 rounded-full text-xs font-extrabold bg-white/20 backdrop-blur-xs text-white tracking-wide">
           IPA & Sains
@@ -117,7 +115,6 @@
         </div>
       </div>
 
-      <!-- TEKS PERTANYAAN UTAMA (BESAR & JELAS) -->
       <div class="relative z-10 my-2">
         <span class="text-[11px] font-bold uppercase tracking-widest text-blue-200 block mb-2">
           PERTANYAAN / PETUNJUK UTAMA
@@ -127,7 +124,6 @@
         </h2>
       </div>
 
-      <!-- KOTAK HURUF JAWABAN DI DALAM PAPAN SOAL -->
       <div class="mt-6 pt-5 border-t border-white/15 relative z-10">
         <div class="flex items-center justify-between mb-2.5">
           <span class="text-[11px] font-bold uppercase tracking-wider text-blue-200">
@@ -135,14 +131,12 @@
           </span>
           <span id="firstLetterHintLabel" class="text-[11px] font-semibold text-amber-300"></span>
         </div>
-        <div id="letterBoxes" class="flex flex-wrap justify-center gap-1.5 sm:gap-2">
-          <!-- Kotak huruf di-render JS -->
-        </div>
+        <div id="letterBoxes" class="flex flex-wrap justify-center gap-1.5 sm:gap-2"></div>
       </div>
     </section>
 
     <!-- ===================================================================== -->
-    <!-- ZONA 2: BANTUAN PETUNJUK TAMBAHAN (RINGKAS & TIDAK MENUMPUK)          -->
+    <!-- ZONA 2: BANTUAN PETUNJUK TAMBAHAN                                     -->
     <!-- ===================================================================== -->
     <section class="mb-5">
       <div class="grid grid-cols-2 gap-2.5" id="hintButtonsRow">
@@ -156,7 +150,6 @@
         </button>
       </div>
 
-      <!-- Wadah Teks Bantuan Tambahan (Muncul hanya jika dibuka) -->
       <div id="extraCluesWrapper" class="space-y-2 mt-2.5 hidden">
         <div id="clue2Box" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-slate-800 animate-pop">
           <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700 block mb-0.5">💡 Petunjuk Tambahan 2</span>
@@ -173,7 +166,6 @@
     <!-- ZONA 3: KOTAK JAWABAN TERPISAH                                        -->
     <!-- ===================================================================== -->
     <section id="answerSection" class="bg-white rounded-3xl p-4 sm:p-5 shadow-md border border-slate-200/80">
-      <!-- Feedback Benar / Salah -->
       <div id="feedbackBox" class="hidden mb-3.5 p-3 rounded-2xl text-center text-sm font-extrabold"></div>
 
       <form id="answerForm" onsubmit="checkAnswer(event)" class="space-y-3">
@@ -197,14 +189,14 @@
 
     <!-- STATISTIK BAWAH -->
     <div class="mt-4 flex justify-between items-center px-2 text-xs text-slate-500 font-semibold">
-      <span>Terjawab: <strong id="solvedCount" class="text-slate-800">0</strong> istilah</span>
+      <span>Terjawab: <strong id="solvedCount" class="text-slate-800">0</strong>/<span id="totalBankCount">10</span></span>
       <span id="dbStatusBadge" class="text-emerald-600">● Online Sync</span>
       <span>Streak: <strong id="streakCount" class="text-amber-600">0 🔥</strong></span>
     </div>
 
   </div>
 
-  <!-- MODAL PROFIL SISWA -->
+  <!-- MODAL PROFIL SISWA (HANYA UNTUK TAMU BELUM LOGIN) -->
   <div id="profileModal" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl animate-pop">
       <h2 class="text-lg font-extrabold text-slate-900 mb-1">Identitas Pemain</h2>
@@ -257,18 +249,29 @@
     </div>
   </div>
 
-  <!-- MODAL TAMBAH SOAL (GURU / OPERATOR) -->
+  <!-- MODAL TAMBAH SOAL (SATUAN & IMPOR MASSAL SEKALI KLIK) -->
   <div id="adminModal" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl animate-pop max-h-[90vh] overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl animate-pop max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-3">
         <div>
-          <h2 class="text-lg font-extrabold text-slate-900">➕ Tambah Pertanyaan Baru</h2>
-          <p class="text-xs text-slate-500">Soal langsung masuk ke Firestore & bisa dimainkan siswa.</p>
+          <h2 class="text-lg font-extrabold text-slate-900">➕ Kelola Bank Soal</h2>
+          <p class="text-xs text-slate-500">Tambah satuan atau tempel puluhan soal sekaligus.</p>
         </div>
         <button onclick="closeModal('adminModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
       </div>
 
-      <form onsubmit="submitNewQuestion(event)" class="space-y-3">
+      <!-- TAB SWITCHER -->
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl mb-4">
+        <button type="button" id="tabSingleBtn" onclick="switchAdminTab('single')" class="py-2 rounded-lg text-xs font-extrabold bg-white text-blue-600 shadow-xs transition">
+          Tambah Satuan
+        </button>
+        <button type="button" id="tabBulkBtn" onclick="switchAdminTab('bulk')" class="py-2 rounded-lg text-xs font-extrabold text-slate-600 transition">
+          Impor Massal (Banyak)
+        </button>
+      </div>
+
+      <!-- FORM 1: TAMBAH SATUAN -->
+      <form id="singleQuestionForm" onsubmit="submitNewQuestion(event)" class="space-y-3">
         <div>
           <label class="text-xs font-bold text-slate-700 block mb-1">Kata Kunci / Istilah Jawaban</label>
           <input type="text" id="newWord" required placeholder="Contoh: FOTOSINTESIS" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-bold uppercase focus:border-blue-500 focus:outline-none">
@@ -298,6 +301,31 @@
           Simpan ke Bank Soal 🚀
         </button>
       </form>
+
+      <!-- FORM 2: IMPOR MASSAL SEKALI KLIK -->
+      <div id="bulkQuestionForm" class="hidden space-y-3">
+        <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-[11px] text-blue-900 leading-relaxed">
+          <strong>Format 1 baris = 1 soal (pisahkan dengan tanda <code class="bg-white px-1 rounded font-bold">|</code>):</strong><br>
+          <code class="block mt-1 text-[10px] bg-white p-1.5 rounded border border-blue-100 text-slate-700">
+            KATA KUNCI | Kategori | Pertanyaan Utama | Bantuan 2 | Bantuan 3
+          </code>
+          <span class="block mt-1 text-blue-700">Pilihan Kategori: <b>IPA & Sains</b>, <b>IPS & Sejarah</b>, atau <b>Bahasa & Umum</b></span>
+        </div>
+
+        <div>
+          <label class="text-xs font-bold text-slate-700 block mb-1">Tempel Daftar Soal di Sini:</label>
+          <textarea 
+            id="bulkInputArea" 
+            rows="6" 
+            placeholder="MITOKONDRIA | IPA & Sains | Organel sel tempat berlangsungnya respirasi seluler penghasil ATP. | Sering dijuluki sebagai 'powerhouse of the cell'. | Memiliki membran ganda dan krista di bagian dalamnya.&#10;PROKLAMASI | IPS & Sejarah | Pernyataan resmi kemerdekaan bangsa Indonesia pada 17 Agustus 1945. | Dibacakan oleh Ir. Soekarno didampingi Drs. Moh. Hatta. | Berlangsung di Jalan Pegangsaan Timur No. 56 Jakarta."
+            class="w-full p-3 rounded-xl border border-slate-200 text-xs font-mono focus:border-blue-500 focus:outline-none leading-relaxed"
+          ></textarea>
+        </div>
+
+        <button type="button" id="btnBulkImport" onclick="submitBulkQuestions()" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-md transition">
+          Impor Semua Soal ke Firestore ⚡
+        </button>
+      </div>
     </div>
   </div>
 
@@ -423,7 +451,7 @@
     ];
 
     // =========================================================================
-    // 3. STATE, SESI PORTAL & EFEK SUARA
+    // 3. STATE, KUNCI IDENTITAS LOGIN & EFEK SUARA
     // =========================================================================
     let allQuestions = [...defaultQuestions];
     let filteredQuestions = [...allQuestions];
@@ -435,7 +463,9 @@
     let streak = 0;
 
     const portalSession = JSON.parse(sessionStorage.getItem("sman2bayan_session") || "null");
-    let playerProfile = portalSession && portalSession.role !== "Tamu"
+    const isLoggedInPortal = Boolean(portalSession && portalSession.role && portalSession.role !== "Tamu");
+
+    let playerProfile = isLoggedInPortal
       ? { name: portalSession.nama, kelas: portalSession.sub || portalSession.role, uid: portalSession.uid }
       : (JSON.parse(localStorage.getItem("s2b_player_profile") || "null") || { name: "Siswa SMAN 2", kelas: "X.A" });
 
@@ -494,21 +524,35 @@
         db.collection("game_istilah_soal").onSnapshot((snapshot) => {
           const fbQuestions = [];
           snapshot.forEach((doc) => fbQuestions.push(doc.data()));
-          if (fbQuestions.length > 0) {
-            allQuestions = [...defaultQuestions, ...fbQuestions];
-            filterQuestions();
-          }
+          allQuestions = [...defaultQuestions, ...fbQuestions];
+          document.getElementById("totalBankCount").textContent = allQuestions.length;
+          filterQuestions();
         }, () => {
           document.getElementById("dbStatusBadge").textContent = "● Mode Lokal";
         });
       }
 
+      document.getElementById("totalBankCount").textContent = allQuestions.length;
       filterQuestions();
     });
 
     function updateProfileUI() {
       document.getElementById("playerNameDisplay").textContent = playerProfile.name;
       document.getElementById("playerClassBadge").textContent = playerProfile.kelas;
+      const subLabel = document.getElementById("profileSubLabel");
+      if (isLoggedInPortal) {
+        subLabel.innerHTML = `<span class="text-emerald-600 font-bold">✓ Akun Portal Terverifikasi</span>`;
+      } else {
+        subLabel.textContent = "Ketuk untuk ubah nama";
+      }
+    }
+
+    function handleProfileClick() {
+      if (isLoggedInPortal) {
+        alert(`Akun Anda (${playerProfile.name} - ${playerProfile.kelas}) sudah tersinkronisasi otomatis dari Portal SMAN 2 BAYAN.`);
+        return;
+      }
+      openModal("profileModal");
     }
 
     function updateScoreUI() {
@@ -549,24 +593,21 @@
       currentQuestion = unsolved[randomIndex];
       currentClueStep = 1;
 
-      // Update Papan Pertanyaan Utama
       document.getElementById("questionCategory").textContent = currentQuestion.category;
       document.getElementById("potentialPoints").textContent = "100";
       document.getElementById("clue1Text").textContent = currentQuestion.clues[0];
 
-      // Reset Bantuan 2 & 3
       document.getElementById("extraCluesWrapper").classList.add("hidden");
       document.getElementById("clue2Box").classList.add("hidden");
-      document.getElementById("clue2Text").textContent = currentQuestion.clues[1];
+      document.getElementById("clue2Text").textContent = currentQuestion.clues[1] || "Tidak ada bantuan tambahan.";
       document.getElementById("btnReveal2").disabled = false;
       document.getElementById("btnReveal2").classList.remove("opacity-40");
 
       document.getElementById("clue3Box").classList.add("hidden");
-      document.getElementById("clue3Text").textContent = currentQuestion.clues[2];
+      document.getElementById("clue3Text").textContent = currentQuestion.clues[2] || "Tidak ada bantuan tambahan.";
       document.getElementById("btnReveal3").disabled = false;
       document.getElementById("btnReveal3").classList.remove("opacity-40");
 
-      // Render Kotak Huruf Kontras di dalam Papan Soal
       const cleanWord = currentQuestion.word.trim().toUpperCase();
       const letterOnlyLen = cleanWord.replace(/\s+/g, "").length;
       document.getElementById("letterCount").textContent = letterOnlyLen;
@@ -683,7 +724,7 @@
     }
 
     // =========================================================================
-    // 6. LEADERBOARD, PROFIL & TAMBAH SOAL (FIRESTORE)
+    // 6. LEADERBOARD, PROFIL & TAMBAH SOAL (SATUAN & MASSAL)
     // =========================================================================
     function syncScoreToFirestore() {
       if (!isFirebaseReady || !db) return;
@@ -777,6 +818,25 @@
       }
     }
 
+    function switchAdminTab(tab) {
+      const singleForm = document.getElementById("singleQuestionForm");
+      const bulkForm = document.getElementById("bulkQuestionForm");
+      const tabSingleBtn = document.getElementById("tabSingleBtn");
+      const tabBulkBtn = document.getElementById("tabBulkBtn");
+
+      if (tab === "single") {
+        singleForm.classList.remove("hidden");
+        bulkForm.classList.add("hidden");
+        tabSingleBtn.className = "py-2 rounded-lg text-xs font-extrabold bg-white text-blue-600 shadow-xs transition";
+        tabBulkBtn.className = "py-2 rounded-lg text-xs font-extrabold text-slate-600 transition";
+      } else {
+        singleForm.classList.add("hidden");
+        bulkForm.classList.remove("hidden");
+        tabBulkBtn.className = "py-2 rounded-lg text-xs font-extrabold bg-white text-blue-600 shadow-xs transition";
+        tabSingleBtn.className = "py-2 rounded-lg text-xs font-extrabold text-slate-600 transition";
+      }
+    }
+
     function submitNewQuestion(e) {
       e.preventDefault();
       const btn = document.getElementById("btnSaveQuestion");
@@ -805,6 +865,58 @@
           btn.disabled = false;
           btn.textContent = "Simpan ke Bank Soal 🚀";
         });
+      }
+    }
+
+    async function submitBulkQuestions() {
+      const rawText = document.getElementById("bulkInputArea").value.trim();
+      if (!rawText) return alert("Tempelkan daftar soal terlebih dahulu!");
+      if (!isFirebaseReady || !db) return alert("Koneksi Firestore belum siap.");
+
+      const lines = rawText.split("\n").map(l => l.trim()).filter(l => l.length > 0);
+      const validItems = [];
+
+      for (const line of lines) {
+        const parts = line.split("|").map(p => p.trim());
+        if (parts.length >= 3) {
+          const word = parts[0].toUpperCase().replace(/\s+/g, " ");
+          const catRaw = parts[1];
+          const category = ["IPA & Sains", "IPS & Sejarah", "Bahasa & Umum"].includes(catRaw) ? catRaw : "IPA & Sains";
+          const c1 = parts[2];
+          const c2 = parts[3] || "Perhatikan jumlah huruf dan kategori mata pelajarannya.";
+          const c3 = parts[4] || `Istilah ini terdiri dari ${word.replace(/\s+/g, "").length} huruf.`;
+          if (word && c1) {
+            validItems.push({ word, category, clues: [c1, c2, c3] });
+          }
+        }
+      }
+
+      if (validItems.length === 0) {
+        return alert("Format tidak terbaca! Pastikan tiap baris dipisahkan tanda | (Contoh: KATA | IPA & Sains | Pertanyaan | Bantuan 2 | Bantuan 3)");
+      }
+
+      const btn = document.getElementById("btnBulkImport");
+      btn.disabled = true;
+      btn.textContent = `Mengimpor ${validItems.length} soal...`;
+
+      try {
+        const batch = db.batch();
+        validItems.forEach((item) => {
+          const docRef = db.collection("game_istilah_soal").doc();
+          batch.set(docRef, {
+            ...item,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        });
+        await batch.commit();
+        document.getElementById("bulkInputArea").value = "";
+        closeModal("adminModal");
+        alert(`✅ Berhasil mengimpor ${validItems.length} soal sekaligus ke Firestore!`);
+      } catch (err) {
+        alert("Gagal mengimpor massal: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Impor Semua Soal ke Firestore ⚡";
       }
     }
   </script>
