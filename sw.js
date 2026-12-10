@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sman2bayan-v1';
+const CACHE_NAME = 'sman2bayan-v2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -8,7 +8,7 @@ const ASSETS_TO_CACHE = [
   './absen.html',
   './pilketos.html',
   './ekskul.html',
-  './images/logo-sman2bayan.png'
+  './images/logo-sman2bayan.png',
   './game-istilah.html'
 ];
 
