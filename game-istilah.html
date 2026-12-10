@@ -7,14 +7,14 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   
-  <!-- Firebase SDK (Samakan versi & Firestore dengan index.html / script.js) -->
+  <!-- Firebase SDK (Cloud Firestore SMAN 2 BAYAN) -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
   <style>
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #fefce8 100%);
+      background: #f1f5f9;
       min-height: 100vh;
       overflow-x: hidden;
     }
@@ -23,7 +23,7 @@
       50% { transform: translateY(-8px) scale(1.04); }
     }
     @keyframes popIn {
-      0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+      0% { opacity: 0; transform: scale(0.94) translateY(8px); }
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
     @keyframes shake {
@@ -32,162 +32,180 @@
       40%, 80% { transform: translateX(6px); }
     }
     .animate-float { animation: floatLogo 2.5s ease-in-out infinite; }
-    .animate-pop { animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-pop { animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     .animate-shake { animation: shake 0.35s ease-in-out; }
-    .glass-card {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.8);
-    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="text-slate-800 select-none">
 
   <!-- SPLASH SCREEN -->
-  <div id="splashScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-600 text-white transition-opacity duration-500">
+  <div id="splashScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-700 text-white transition-opacity duration-500">
     <div class="w-24 h-24 rounded-3xl bg-white/20 backdrop-blur-md flex items-center justify-center shadow-2xl animate-float mb-5 border border-white/30">
       <span class="text-5xl">🧠</span>
     </div>
     <h1 class="text-2xl font-extrabold tracking-tight">TEBAK ISTILAH</h1>
-    <p class="text-sky-100 text-sm font-medium mt-1">Smart E-Learning SMAN 2 BAYAN</p>
+    <p class="text-blue-100 text-sm font-medium mt-1">Smart E-Learning SMAN 2 BAYAN</p>
     <div class="mt-8 w-40 h-1.5 bg-white/20 rounded-full overflow-hidden">
       <div id="splashBar" class="h-full bg-amber-300 rounded-full transition-all duration-700" style="width: 20%;"></div>
     </div>
   </div>
 
   <!-- CONTAINER UTAMA -->
-  <div class="max-w-lg mx-auto px-4 py-5 pb-24">
+  <div class="max-w-xl mx-auto px-4 py-4 pb-16">
     
-    <!-- HEADER -->
-    <header class="flex items-center justify-between mb-5">
+    <!-- BAR ATAS: NAVIGASI & PROFIL RINGKAS -->
+    <header class="flex items-center justify-between gap-2 mb-4">
       <div class="flex items-center gap-2.5">
-        <a href="index.html" class="w-10 h-10 rounded-xl bg-white shadow-sm border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-sky-50 active:scale-95 transition" title="Kembali ke Portal">
+        <a href="index.html" class="w-10 h-10 rounded-xl bg-white shadow-xs border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-blue-50 active:scale-95 transition" title="Kembali ke Portal">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
           </svg>
         </a>
-        <div>
-          <span class="text-[11px] font-bold uppercase tracking-wider text-sky-600 block">SMAN 2 BAYAN</span>
-          <h1 class="text-lg font-extrabold text-slate-900 leading-tight">Tebak Istilah</h1>
+        <div onclick="openModal('profileModal')" class="cursor-pointer">
+          <div class="flex items-center gap-1.5">
+            <span id="playerNameDisplay" class="font-extrabold text-sm text-slate-900">Siswa SMAN 2</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 font-bold" id="playerClassBadge">X.A</span>
+          </div>
+          <span class="text-[11px] text-slate-500 block">Ketuk untuk ubah nama</span>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
-        <button onclick="openModal('leaderboardModal')" class="px-3 py-2 rounded-xl bg-amber-100 text-amber-800 font-bold text-xs flex items-center gap-1.5 hover:bg-amber-200 active:scale-95 transition shadow-sm">
+        <!-- Badge Skor -->
+        <div class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 shadow-xs text-right">
+          <span class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 block leading-none">Skor</span>
+          <span id="totalScoreDisplay" class="text-sm font-extrabold text-blue-600 leading-tight">0</span>
+        </div>
+        <!-- Tombol Leaderboard -->
+        <button onclick="openModal('leaderboardModal')" class="h-10 px-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold text-xs flex items-center gap-1 shadow-xs active:scale-95 transition">
           <span>🏆</span>
-          <span>Peringkat</span>
+          <span class="hidden sm:inline">Peringkat</span>
         </button>
-        <button onclick="openAdminModal()" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-sky-600 font-extrabold text-lg flex items-center justify-center hover:bg-sky-50 active:scale-95 transition shadow-sm" title="Tambah Soal (Guru/Operator)">
+        <!-- Tombol Tambah Soal -->
+        <button onclick="openAdminModal()" class="w-10 h-10 rounded-xl bg-white border border-slate-200 text-blue-600 font-extrabold text-lg flex items-center justify-center hover:bg-blue-50 active:scale-95 transition shadow-xs" title="Tambah Soal (Guru/Operator)">
           +
         </button>
       </div>
     </header>
 
-    <!-- INFO PEMAIN & SKOR -->
-    <div class="glass-card rounded-2xl p-3.5 shadow-sm mb-5 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-sky-500 to-indigo-500 text-white font-extrabold flex items-center justify-center text-sm shadow">
-          <span id="playerAvatar">S2</span>
-        </div>
-        <div>
-          <div class="flex items-center gap-1.5">
-            <p id="playerNameDisplay" class="font-bold text-sm text-slate-800">Siswa SMAN 2</p>
-            <button id="btnEditProfile" onclick="openModal('profileModal')" class="text-[11px] text-sky-600 font-semibold underline">Ubah</button>
-          </div>
-          <p id="playerClassDisplay" class="text-xs text-slate-500">Kelas Umum • <span id="dbStatusBadge" class="text-emerald-600 font-semibold">Firestore Aktif</span></p>
-        </div>
-      </div>
-      <div class="text-right">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Total Poin</span>
-        <span id="totalScoreDisplay" class="text-xl font-extrabold text-sky-600">0</span>
-      </div>
-    </div>
-
-    <!-- FILTER MATA PELAJARAN -->
-    <div class="flex gap-2 overflow-x-auto pb-2 mb-4 no-scrollbar" id="categoryFilter">
-      <button onclick="setCategory('SEMUA')" data-cat="SEMUA" class="cat-btn active px-3.5 py-1.5 rounded-full text-xs font-bold bg-sky-600 text-white shadow-sm whitespace-nowrap transition">Semua Mapel</button>
+    <!-- FILTER MATA PELAJARAN (RINGKAS) -->
+    <div class="flex gap-1.5 overflow-x-auto pb-2 mb-4 no-scrollbar" id="categoryFilter">
+      <button onclick="setCategory('SEMUA')" data-cat="SEMUA" class="cat-btn active px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white whitespace-nowrap transition">Semua Mapel</button>
       <button onclick="setCategory('IPA & Sains')" data-cat="IPA & Sains" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 whitespace-nowrap transition">IPA & Sains</button>
       <button onclick="setCategory('IPS & Sejarah')" data-cat="IPS & Sejarah" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 whitespace-nowrap transition">IPS & Sejarah</button>
       <button onclick="setCategory('Bahasa & Umum')" data-cat="Bahasa & Umum" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 whitespace-nowrap transition">Bahasa & Umum</button>
     </div>
 
-    <!-- KARTU GAME UTAMA -->
-    <main id="gameCard" class="glass-card rounded-3xl p-5 shadow-lg border border-white relative overflow-hidden">
-      <div class="flex items-center justify-between mb-4">
-        <span id="questionCategory" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-600 border border-indigo-100">
+    <!-- ===================================================================== -->
+    <!-- ZONA 1: PAPAN PERTANYAAN UTAMA (SANGAT MENONJOL & KONTRAS TINGGI)     -->
+    <!-- ===================================================================== -->
+    <section id="questionHeroCard" class="rounded-3xl bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-700 text-white p-6 sm:p-7 shadow-xl shadow-blue-200/80 mb-5 relative overflow-hidden">
+      <!-- Dekorasi Cahaya Latar -->
+      <div class="absolute -top-12 -right-12 w-40 h-40 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
+      <div class="absolute -bottom-14 -left-10 w-36 h-36 rounded-full bg-amber-300/15 blur-xl pointer-events-none"></div>
+
+      <!-- Baris Label Mapel & Potensi Poin -->
+      <div class="flex items-center justify-between gap-2 mb-5 relative z-10">
+        <span id="questionCategory" class="px-3 py-1 rounded-full text-xs font-extrabold bg-white/20 backdrop-blur-xs text-white tracking-wide">
           IPA & Sains
         </span>
-        <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">
+        <div class="flex items-center gap-1.5 bg-amber-400 text-slate-900 px-3 py-1 rounded-full shadow-sm">
           <span class="text-xs">⭐</span>
-          <span class="text-xs font-extrabold text-amber-700">Potensi: <span id="potentialPoints">100</span> Poin</span>
+          <span class="text-xs font-extrabold">+<span id="potentialPoints">100</span> Poin</span>
         </div>
       </div>
 
-      <div class="mb-5 text-center">
-        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Jumlah Huruf (<span id="letterCount">0</span> Huruf)</p>
-        <div id="letterBoxes" class="flex flex-wrap justify-center gap-1.5"></div>
+      <!-- TEKS PERTANYAAN UTAMA (BESAR & JELAS) -->
+      <div class="relative z-10 my-2">
+        <span class="text-[11px] font-bold uppercase tracking-widest text-blue-200 block mb-2">
+          PERTANYAAN / PETUNJUK UTAMA
+        </span>
+        <h2 id="clue1Text" class="text-xl sm:text-2xl font-extrabold text-white leading-snug tracking-tight">
+          Memuat pertanyaan...
+        </h2>
       </div>
 
-      <div class="space-y-2.5 mb-5" id="cluesContainer">
-        <div class="p-3.5 rounded-2xl bg-sky-50/80 border border-sky-200 animate-pop">
-          <div class="flex items-center justify-between mb-1">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-700">💡 Petunjuk 1 (100 Poin)</span>
-          </div>
-          <p id="clue1Text" class="text-sm font-medium text-slate-800 leading-relaxed">Memuat petunjuk...</p>
+      <!-- KOTAK HURUF JAWABAN DI DALAM PAPAN SOAL -->
+      <div class="mt-6 pt-5 border-t border-white/15 relative z-10">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-blue-200">
+            Susunan Huruf (<span id="letterCount">0</span> Huruf)
+          </span>
+          <span id="firstLetterHintLabel" class="text-[11px] font-semibold text-amber-300"></span>
         </div>
-
-        <div id="clue2Box" class="p-3.5 rounded-2xl bg-slate-100 border border-slate-200 transition-all">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">🔒 Petunjuk 2 (Turun jadi 70 Poin)</span>
-            <button id="btnReveal2" onclick="revealClue(2)" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm active:scale-95 transition">
-              Buka Petunjuk 2
-            </button>
-          </div>
-          <p id="clue2Text" class="hidden text-sm font-medium text-slate-800 leading-relaxed mt-1.5"></p>
-        </div>
-
-        <div id="clue3Box" class="p-3.5 rounded-2xl bg-slate-100 border border-slate-200 transition-all">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">🔒 Petunjuk 3 (Turun jadi 40 Poin)</span>
-            <button id="btnReveal3" onclick="revealClue(3)" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm active:scale-95 transition">
-              Buka Petunjuk 3
-            </button>
-          </div>
-          <p id="clue3Text" class="hidden text-sm font-medium text-slate-800 leading-relaxed mt-1.5"></p>
+        <div id="letterBoxes" class="flex flex-wrap justify-center gap-1.5 sm:gap-2">
+          <!-- Kotak huruf di-render JS -->
         </div>
       </div>
+    </section>
 
-      <div id="feedbackBox" class="hidden mb-4 p-3 rounded-xl text-center text-sm font-bold"></div>
+    <!-- ===================================================================== -->
+    <!-- ZONA 2: BANTUAN PETUNJUK TAMBAHAN (RINGKAS & TIDAK MENUMPUK)          -->
+    <!-- ===================================================================== -->
+    <section class="mb-5">
+      <div class="grid grid-cols-2 gap-2.5" id="hintButtonsRow">
+        <button id="btnReveal2" onclick="revealClue(2)" class="py-2.5 px-3 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-95">
+          <span>💡</span>
+          <span>Bantuan 2 <span class="opacity-75">(70 pts)</span></span>
+        </button>
+        <button id="btnReveal3" onclick="revealClue(3)" class="py-2.5 px-3 rounded-2xl bg-orange-50 hover:bg-orange-100 border border-orange-200 text-orange-800 font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-95">
+          <span>🔍</span>
+          <span>Bantuan 3 <span class="opacity-75">(40 pts)</span></span>
+        </button>
+      </div>
+
+      <!-- Wadah Teks Bantuan Tambahan (Muncul hanya jika dibuka) -->
+      <div id="extraCluesWrapper" class="space-y-2 mt-2.5 hidden">
+        <div id="clue2Box" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-slate-800 animate-pop">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700 block mb-0.5">💡 Petunjuk Tambahan 2</span>
+          <p id="clue2Text" class="text-sm font-semibold leading-relaxed"></p>
+        </div>
+        <div id="clue3Box" class="hidden p-3.5 rounded-2xl bg-orange-50 border border-orange-200 text-slate-800 animate-pop">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-orange-700 block mb-0.5">🔍 Petunjuk Tambahan 3</span>
+          <p id="clue3Text" class="text-sm font-semibold leading-relaxed"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ZONA 3: KOTAK JAWABAN TERPISAH                                        -->
+    <!-- ===================================================================== -->
+    <section id="answerSection" class="bg-white rounded-3xl p-4 sm:p-5 shadow-md border border-slate-200/80">
+      <!-- Feedback Benar / Salah -->
+      <div id="feedbackBox" class="hidden mb-3.5 p-3 rounded-2xl text-center text-sm font-extrabold"></div>
 
       <form id="answerForm" onsubmit="checkAnswer(event)" class="space-y-3">
-        <div class="relative">
-          <input 
-            type="text" 
-            id="answerInput" 
-            autocomplete="off"
-            placeholder="Ketik istilah jawabanmu di sini..." 
-            class="w-full px-4 py-3.5 rounded-2xl bg-white border-2 border-slate-200 focus:border-sky-500 focus:outline-none text-center font-extrabold text-base uppercase tracking-wider text-slate-800 shadow-inner transition"
-          />
-        </div>
-        <div class="grid grid-cols-3 gap-2">
+        <input 
+          type="text" 
+          id="answerInput" 
+          autocomplete="off"
+          placeholder="KETIK JAWABAN DI SINI..." 
+          class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:bg-white focus:border-blue-600 focus:outline-none text-center font-extrabold text-base sm:text-lg uppercase tracking-widest text-slate-900 transition"
+        />
+        <div class="grid grid-cols-3 gap-2.5">
           <button type="button" onclick="skipQuestion()" class="col-span-1 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs active:scale-95 transition">
             Lewati ⏭️
           </button>
-          <button type="submit" id="submitBtn" class="col-span-2 py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-extrabold text-sm shadow-md shadow-sky-200 active:scale-95 transition">
-            Jawab Sekarang ✨
+          <button type="submit" id="submitBtn" class="col-span-2 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-sm shadow-md shadow-emerald-200 active:scale-95 transition">
+            Kirim Jawaban ✨
           </button>
         </div>
       </form>
-    </main>
+    </section>
 
-    <div class="mt-4 flex justify-between items-center px-2 text-xs text-slate-500 font-medium">
+    <!-- STATISTIK BAWAH -->
+    <div class="mt-4 flex justify-between items-center px-2 text-xs text-slate-500 font-semibold">
       <span>Terjawab: <strong id="solvedCount" class="text-slate-800">0</strong> istilah</span>
-      <span>Streak Benar: <strong id="streakCount" class="text-amber-600">0 🔥</strong></span>
+      <span id="dbStatusBadge" class="text-emerald-600">● Online Sync</span>
+      <span>Streak: <strong id="streakCount" class="text-amber-600">0 🔥</strong></span>
     </div>
+
   </div>
 
   <!-- MODAL PROFIL SISWA -->
-  <div id="profileModal" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="profileModal" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl animate-pop">
       <h2 class="text-lg font-extrabold text-slate-900 mb-1">Identitas Pemain</h2>
       <p class="text-xs text-slate-500 mb-4">Nama & kelasmu akan tampil di Papan Peringkat SMAN 2 BAYAN.</p>
@@ -195,11 +213,11 @@
       <div class="space-y-3">
         <div>
           <label class="text-xs font-bold text-slate-700 block mb-1">Nama Lengkap / Panggilan</label>
-          <input type="text" id="inputPlayerName" placeholder="Contoh: Ahmad Yani" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:border-sky-500 focus:outline-none">
+          <input type="text" id="inputPlayerName" placeholder="Contoh: Ahmad Yani" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:border-blue-500 focus:outline-none">
         </div>
         <div>
           <label class="text-xs font-bold text-slate-700 block mb-1">Kelas</label>
-          <select id="inputPlayerClass" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:border-sky-500 focus:outline-none bg-white">
+          <select id="inputPlayerClass" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:border-blue-500 focus:outline-none bg-white">
             <option value="X.A">Kelas X.A</option>
             <option value="X.B">Kelas X.B</option>
             <option value="X.C">Kelas X.C</option>
@@ -219,13 +237,13 @@
 
       <div class="mt-5 flex gap-2">
         <button onclick="closeModal('profileModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs">Batal</button>
-        <button onclick="savePlayerProfile()" class="flex-1 py-2.5 rounded-xl bg-sky-600 text-white font-bold text-xs shadow">Simpan Profil</button>
+        <button onclick="savePlayerProfile()" class="flex-1 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs shadow">Simpan Profil</button>
       </div>
     </div>
   </div>
 
   <!-- MODAL LEADERBOARD -->
-  <div id="leaderboardModal" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="leaderboardModal" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl animate-pop max-h-[85vh] flex flex-col">
       <div class="flex items-center justify-between mb-3">
         <div>
@@ -235,16 +253,16 @@
         <button onclick="closeModal('leaderboardModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
       </div>
       <div id="leaderboardList" class="space-y-2 overflow-y-auto flex-1 pr-1 my-2"></div>
-      <button onclick="closeModal('leaderboardModal')" class="mt-3 w-full py-2.5 rounded-xl bg-sky-600 text-white font-bold text-xs">Tutup</button>
+      <button onclick="closeModal('leaderboardModal')" class="mt-3 w-full py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs">Tutup</button>
     </div>
   </div>
 
   <!-- MODAL TAMBAH SOAL (GURU / OPERATOR) -->
-  <div id="adminModal" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="adminModal" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl animate-pop max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-3">
         <div>
-          <h2 class="text-lg font-extrabold text-slate-900">➕ Tambah Istilah Baru</h2>
+          <h2 class="text-lg font-extrabold text-slate-900">➕ Tambah Pertanyaan Baru</h2>
           <p class="text-xs text-slate-500">Soal langsung masuk ke Firestore & bisa dimainkan siswa.</p>
         </div>
         <button onclick="closeModal('adminModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
@@ -253,7 +271,7 @@
       <form onsubmit="submitNewQuestion(event)" class="space-y-3">
         <div>
           <label class="text-xs font-bold text-slate-700 block mb-1">Kata Kunci / Istilah Jawaban</label>
-          <input type="text" id="newWord" required placeholder="Contoh: FOTOSINTESIS" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-bold uppercase focus:border-sky-500 focus:outline-none">
+          <input type="text" id="newWord" required placeholder="Contoh: FOTOSINTESIS" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-bold uppercase focus:border-blue-500 focus:outline-none">
         </div>
         <div>
           <label class="text-xs font-bold text-slate-700 block mb-1">Kategori Mata Pelajaran</label>
@@ -264,16 +282,16 @@
           </select>
         </div>
         <div>
-          <label class="text-xs font-bold text-slate-700 block mb-1">Petunjuk 1 (Agak Sulit / Umum - 100 Poin)</label>
-          <input type="text" id="newClue1" required placeholder="Contoh: Proses biokimia penting yang menghasilkan oksigen." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:border-sky-500 focus:outline-none">
+          <label class="text-xs font-bold text-slate-700 block mb-1">Pertanyaan Utama (100 Poin)</label>
+          <input type="text" id="newClue1" required placeholder="Contoh: Proses biokimia tumbuhan hijau yang menghasilkan oksigen." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:border-blue-500 focus:outline-none">
         </div>
         <div>
-          <label class="text-xs font-bold text-slate-700 block mb-1">Petunjuk 2 (Lebih Spesifik - 70 Poin)</label>
-          <input type="text" id="newClue2" required placeholder="Contoh: Mengubah energi cahaya matahari menjadi energi kimia." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:border-sky-500 focus:outline-none">
+          <label class="text-xs font-bold text-slate-700 block mb-1">Bantuan 2 (70 Poin)</label>
+          <input type="text" id="newClue2" required placeholder="Contoh: Mengubah energi cahaya matahari menjadi energi kimia." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:border-blue-500 focus:outline-none">
         </div>
         <div>
-          <label class="text-xs font-bold text-slate-700 block mb-1">Petunjuk 3 (Sangat Jelas - 40 Poin)</label>
-          <input type="text" id="newClue3" required placeholder="Contoh: Terjadi pada klorofil daun tumbuhan hijau." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:border-sky-500 focus:outline-none">
+          <label class="text-xs font-bold text-slate-700 block mb-1">Bantuan 3 (40 Poin)</label>
+          <input type="text" id="newClue3" required placeholder="Contoh: Terjadi pada bagian klorofil daun." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:border-blue-500 focus:outline-none">
         </div>
 
         <button type="submit" id="btnSaveQuestion" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md transition">
@@ -316,62 +334,62 @@
         word: "FOTOSINTESIS",
         category: "IPA & Sains",
         clues: [
-          "Proses anabolisme yang mengubah senyawa anorganik menjadi organik.",
-          "Membutuhkan bantuan energi foton dari cahaya matahari.",
-          "Terjadi di organel kloroplas pada tumbuhan hijau dan menghasilkan oksigen."
+          "Proses anabolisme tumbuhan yang mengubah senyawa anorganik menjadi organik menggunakan cahaya matahari.",
+          "Terjadi di organel kloroplas pada bagian daun tumbuhan hijau.",
+          "Menghasilkan glukosa dan gas oksigen yang dibutuhkan makhluk hidup."
         ]
       },
       {
         word: "INFLASI",
         category: "IPS & Sejarah",
         clues: [
-          "Fenomena moneter yang memengaruhi daya beli masyarakat secara luas.",
-          "Ditandai dengan kenaikan harga barang dan jasa secara umum dan terus-menerus.",
-          "Kebalikan dari deflasi, sering dikendalikan oleh Bank Indonesia lewat suku bunga."
+          "Fenomena moneter yang ditandai kenaikan harga barang dan jasa secara umum dan terus-menerus.",
+          "Menyebabkan nilai mata uang dan daya beli masyarakat menurun.",
+          "Kebalikan dari deflasi, dikendalikan oleh Bank Indonesia melalui suku bunga."
         ]
       },
       {
         word: "KATALISATOR",
         category: "IPA & Sains",
         clues: [
-          "Zat yang berperan penting dalam laju suatu reaksi kimia.",
-          "Bekerja dengan cara menurunkan energi aktivasi reaksi.",
-          "Mempercepat reaksi kimia tanpa ikut habis bereaksi secara permanen."
+          "Zat yang mempercepat laju reaksi kimia tanpa ikut habis bereaksi secara permanen.",
+          "Bekerja dengan cara menurunkan energi aktivasi suatu reaksi.",
+          "Dalam tubuh makhluk hidup, peran zat ini dijalankan oleh enzim."
         ]
       },
       {
         word: "HIPERBOLA",
         category: "Bahasa & Umum",
         clues: [
-          "Salah satu gaya bahasa atau majas pertentangan dalam sastra Indonesia.",
-          "Sering digunakan dalam puisi atau lirik lagu untuk memberi efek dramatis.",
-          "Majas yang melebih-lebihkan suatu kenyataan secara tidak masuk akal."
+          "Gaya bahasa atau majas pertentangan yang melebih-lebihkan suatu kenyataan.",
+          "Sering dipakai dalam puisi atau lirik lagu untuk memberi efek dramatis.",
+          "Contoh kalimatnya: 'Suaranya menggelegar membelah angkasa.'"
         ]
       },
       {
         word: "MOMENTUM",
         category: "IPA & Sains",
         clues: [
-          "Besaran vektor dalam fisika mekanika yang kekal jika tidak ada gaya luar.",
-          "Merupakan hasil perkalian antara massa benda dan kecepatannya (p = m . v).",
-          "Semakin berat dan cepat sebuah truk bergerak, semakin besar nilai besaran ini."
+          "Besaran vektor dalam fisika yang merupakan hasil perkalian massa dan kecepatan (p = m · v).",
+          "Hukum kekekalannya berlaku pada peristiwa tumbukan jika tidak ada gaya luar.",
+          "Semakin berat dan cepat truk bergerak, semakin besar nilai besaran ini."
         ]
       },
       {
         word: "RENGASDENGKLOK",
         category: "IPS & Sejarah",
         clues: [
-          "Nama sebuah daerah di Kabupaten Karawang, Jawa Barat.",
-          "Menjadi lokasi peristiwa penting menjelang Proklamasi Kemerdekaan RI.",
-          "Tempat golongan muda mengamankan Soekarno dan Hatta pada 16 Agustus 1945."
+          "Lokasi di Karawang tempat golongan muda mengamankan Soekarno-Hatta menjelang Proklamasi.",
+          "Peristiwa ini terjadi pada tanggal 16 Agustus 1945 dini hari.",
+          "Tujuannya agar proklamasi kemerdekaan RI segera diumumkan tanpa pengaruh Jepang."
         ]
       },
       {
         word: "OSMOSIS",
         category: "IPA & Sains",
         clues: [
-          "Perpindahan molekul pelarut melalui selaput semipermeabel.",
-          "Bergerak dari larutan berkonsentrasi rendah (hipotonis) ke tinggi (hipertonis).",
+          "Perpindahan molekul pelarut melalui selaput semipermeabel dari konsentrasi rendah ke tinggi.",
+          "Bergerak dari larutan hipotonis menuju larutan hipertonis.",
           "Contohnya adalah penyerapan air oleh bulu-bulu akar tumbuhan dari dalam tanah."
         ]
       },
@@ -379,8 +397,8 @@
         word: "DEMOKRASI",
         category: "IPS & Sejarah",
         clues: [
-          "Sistem pemerintahan yang berasal dari bahasa Yunani: demos dan kratos.",
-          "Abraham Lincoln mendefinisikannya sebagai pemerintahan dari, oleh, dan untuk rakyat.",
+          "Sistem pemerintahan dari rakyat, oleh rakyat, dan untuk rakyat.",
+          "Berasal dari bahasa Yunani yaitu 'demos' (rakyat) dan 'kratos' (kekuasaan).",
           "Pemilihan Ketua OSIS (Pilketos) di SMAN 2 BAYAN adalah contoh penerapannya."
         ]
       },
@@ -388,8 +406,8 @@
         word: "SINONIM",
         category: "Bahasa & Umum",
         clues: [
-          "Hubungan semantik yang menyatakan kesamaan makna antar-kata.",
-          "Kebalikan dari antonim (lawan kata).",
+          "Hubungan semantik yang menyatakan persamaan makna antar-kata.",
+          "Merupakan kebalikan dari antonim (lawan kata).",
           "Contohnya adalah kata 'bahagia' dengan 'senang', atau 'pintar' dengan 'pandai'."
         ]
       },
@@ -397,9 +415,9 @@
         word: "EPISENTRUM",
         category: "IPS & Sejarah",
         clues: [
-          "Istilah dalam ilmu geografi dan seismologi saat terjadi bencana alam.",
-          "Terletak tegak lurus di permukaan bumi tepat di atas pusat gempa (hiposentrum).",
-          "Titik di permukaan bumi yang merasakan getaran gempa paling kuat."
+          "Titik di permukaan bumi yang terletak tegak lurus tepat di atas pusat gempa.",
+          "Merupakan wilayah di permukaan bumi yang merasakan getaran gempa paling kuat.",
+          "Berpasangan dengan istilah hiposentrum (pusat gempa di kedalaman bumi)."
         ]
       }
     ];
@@ -416,7 +434,6 @@
     let totalScore = parseInt(localStorage.getItem("s2b_game_score") || "0", 10);
     let streak = 0;
 
-    // Sinkronisasi otomatis dengan akun yang sedang login di portal SMAN 2 BAYAN
     const portalSession = JSON.parse(sessionStorage.getItem("sman2bayan_session") || "null");
     let playerProfile = portalSession && portalSession.role !== "Tamu"
       ? { name: portalSession.nama, kelas: portalSession.sub || portalSession.role, uid: portalSession.uid }
@@ -468,15 +485,10 @@
         const splash = document.getElementById("splashScreen");
         splash.style.opacity = "0";
         setTimeout(() => splash.classList.add("hidden"), 500);
-      }, 950);
+      }, 900);
 
       updateProfileUI();
       updateScoreUI();
-
-      const localCustom = JSON.parse(localStorage.getItem("s2b_custom_questions") || "[]");
-      if (localCustom.length > 0) {
-        allQuestions = [...defaultQuestions, ...localCustom];
-      }
 
       if (isFirebaseReady && db) {
         db.collection("game_istilah_soal").onSnapshot((snapshot) => {
@@ -486,7 +498,9 @@
             allQuestions = [...defaultQuestions, ...fbQuestions];
             filterQuestions();
           }
-        }, (err) => console.warn("Gagal sinkron soal Firestore:", err));
+        }, () => {
+          document.getElementById("dbStatusBadge").textContent = "● Mode Lokal";
+        });
       }
 
       filterQuestions();
@@ -494,9 +508,7 @@
 
     function updateProfileUI() {
       document.getElementById("playerNameDisplay").textContent = playerProfile.name;
-      document.getElementById("playerClassDisplay").innerHTML = `${playerProfile.kelas} • <span id="dbStatusBadge" class="text-emerald-600 font-semibold">${isFirebaseReady ? 'Firestore Sync' : 'Mode Lokal'}</span>`;
-      const initials = playerProfile.name.split(" ").map(n => n[0]).join("").substring(0, 2).toUpperCase();
-      document.getElementById("playerAvatar").textContent = initials || "S2";
+      document.getElementById("playerClassBadge").textContent = playerProfile.kelas;
     }
 
     function updateScoreUI() {
@@ -512,7 +524,7 @@
       currentCategory = cat;
       document.querySelectorAll(".cat-btn").forEach(btn => {
         if (btn.dataset.cat === cat) {
-          btn.className = "cat-btn active px-3.5 py-1.5 rounded-full text-xs font-bold bg-sky-600 text-white shadow-sm whitespace-nowrap transition";
+          btn.className = "cat-btn active px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white whitespace-nowrap transition";
         } else {
           btn.className = "cat-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 whitespace-nowrap transition";
         }
@@ -537,23 +549,29 @@
       currentQuestion = unsolved[randomIndex];
       currentClueStep = 1;
 
+      // Update Papan Pertanyaan Utama
       document.getElementById("questionCategory").textContent = currentQuestion.category;
       document.getElementById("potentialPoints").textContent = "100";
       document.getElementById("clue1Text").textContent = currentQuestion.clues[0];
 
-      document.getElementById("clue2Text").classList.add("hidden");
+      // Reset Bantuan 2 & 3
+      document.getElementById("extraCluesWrapper").classList.add("hidden");
+      document.getElementById("clue2Box").classList.add("hidden");
       document.getElementById("clue2Text").textContent = currentQuestion.clues[1];
-      document.getElementById("btnReveal2").classList.remove("hidden");
-      document.getElementById("clue2Box").className = "p-3.5 rounded-2xl bg-slate-100 border border-slate-200 transition-all";
+      document.getElementById("btnReveal2").disabled = false;
+      document.getElementById("btnReveal2").classList.remove("opacity-40");
 
-      document.getElementById("clue3Text").classList.add("hidden");
+      document.getElementById("clue3Box").classList.add("hidden");
       document.getElementById("clue3Text").textContent = currentQuestion.clues[2];
-      document.getElementById("btnReveal3").classList.remove("hidden");
-      document.getElementById("clue3Box").className = "p-3.5 rounded-2xl bg-slate-100 border border-slate-200 transition-all";
+      document.getElementById("btnReveal3").disabled = false;
+      document.getElementById("btnReveal3").classList.remove("opacity-40");
 
+      // Render Kotak Huruf Kontras di dalam Papan Soal
       const cleanWord = currentQuestion.word.trim().toUpperCase();
       const letterOnlyLen = cleanWord.replace(/\s+/g, "").length;
       document.getElementById("letterCount").textContent = letterOnlyLen;
+      document.getElementById("firstLetterHintLabel").textContent = letterOnlyLen >= 8 ? `Huruf Awal: ${cleanWord[0]}` : "";
+
       const boxesContainer = document.getElementById("letterBoxes");
       boxesContainer.innerHTML = "";
       for (let i = 0; i < cleanWord.length; i++) {
@@ -564,8 +582,11 @@
           continue;
         }
         const box = document.createElement("div");
-        box.className = "w-7 h-8 sm:w-8 sm:h-9 rounded-lg bg-white border-2 border-sky-200 flex items-center justify-center font-extrabold text-sm text-sky-700 shadow-xs";
-        box.textContent = (i === 0 && letterOnlyLen >= 8) ? cleanWord[0] : "";
+        const isHinted = (i === 0 && letterOnlyLen >= 8);
+        box.className = isHinted
+          ? "w-8 h-9 sm:w-9 sm:h-10 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center font-extrabold text-base shadow-sm"
+          : "w-8 h-9 sm:w-9 sm:h-10 rounded-xl bg-white/15 border border-white/30 text-white flex items-center justify-center font-extrabold text-base backdrop-blur-xs";
+        box.textContent = isHinted ? cleanWord[0] : "";
         boxesContainer.appendChild(box);
       }
 
@@ -578,19 +599,24 @@
 
     function revealClue(step) {
       playTone('clue');
+      const wrapper = document.getElementById("extraCluesWrapper");
+      wrapper.classList.remove("hidden");
+
       if (step === 2 && currentClueStep < 2) {
         currentClueStep = 2;
         document.getElementById("potentialPoints").textContent = "70";
-        document.getElementById("btnReveal2").classList.add("hidden");
-        document.getElementById("clue2Text").classList.remove("hidden");
-        document.getElementById("clue2Box").className = "p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200 animate-pop";
+        document.getElementById("clue2Box").classList.remove("hidden");
+        const btn2 = document.getElementById("btnReveal2");
+        btn2.disabled = true;
+        btn2.classList.add("opacity-40");
       } else if (step === 3) {
         if (currentClueStep < 2) revealClue(2);
         currentClueStep = 3;
         document.getElementById("potentialPoints").textContent = "40";
-        document.getElementById("btnReveal3").classList.add("hidden");
-        document.getElementById("clue3Text").classList.remove("hidden");
-        document.getElementById("clue3Box").className = "p-3.5 rounded-2xl bg-orange-50/80 border border-orange-200 animate-pop";
+        document.getElementById("clue3Box").classList.remove("hidden");
+        const btn3 = document.getElementById("btnReveal3");
+        btn3.disabled = true;
+        btn3.classList.add("opacity-40");
       }
     }
 
@@ -621,10 +647,10 @@
         for (let i = 0; i < correctWord.length; i++) {
           if (correctWord[i] === " ") continue;
           boxes[i].textContent = correctWord[i];
-          boxes[i].className = "w-7 h-8 sm:w-8 sm:h-9 rounded-lg bg-emerald-500 border-2 border-emerald-600 flex items-center justify-center font-extrabold text-sm text-white shadow-sm animate-pop";
+          boxes[i].className = "w-8 h-9 sm:w-9 sm:h-10 rounded-xl bg-emerald-400 text-slate-950 flex items-center justify-center font-extrabold text-base shadow-md animate-pop";
         }
 
-        feedback.className = "mb-4 p-3 rounded-xl text-center text-sm font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300 animate-pop";
+        feedback.className = "mb-3.5 p-3 rounded-2xl text-center text-sm font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300 animate-pop";
         feedback.innerHTML = `🎉 Tepat Sekali! +${earned} Poin!`;
         feedback.classList.remove("hidden");
         input.disabled = true;
@@ -634,13 +660,13 @@
         playTone('wrong');
         streak = 0;
         updateScoreUI();
-        const card = document.getElementById("gameCard");
-        card.classList.remove("animate-shake");
-        void card.offsetWidth;
-        card.classList.add("animate-shake");
+        const ansBox = document.getElementById("answerSection");
+        ansBox.classList.remove("animate-shake");
+        void ansBox.offsetWidth;
+        ansBox.classList.add("animate-shake");
 
-        feedback.className = "mb-4 p-3 rounded-xl text-center text-xs font-bold bg-rose-100 text-rose-700 border border-rose-200";
-        feedback.textContent = "❌ Belum tepat, coba periksa ejaan atau buka petunjuk berikutnya!";
+        feedback.className = "mb-3.5 p-3 rounded-2xl text-center text-xs font-bold bg-rose-100 text-rose-700 border border-rose-200";
+        feedback.textContent = "❌ Belum tepat, coba periksa ejaan atau klik tombol Bantuan di atas!";
         feedback.classList.remove("hidden");
       }
     }
@@ -649,8 +675,8 @@
       streak = 0;
       updateScoreUI();
       const feedback = document.getElementById("feedbackBox");
-      feedback.className = "mb-4 p-3 rounded-xl text-center text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200";
-      feedback.innerHTML = `Jawabannya adalah: <span class="text-sky-700 font-extrabold">${currentQuestion.word.toUpperCase()}</span>`;
+      feedback.className = "mb-3.5 p-3 rounded-2xl text-center text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200";
+      feedback.innerHTML = `Jawabannya adalah: <span class="text-blue-700 font-extrabold">${currentQuestion.word.toUpperCase()}</span>`;
       feedback.classList.remove("hidden");
 
       setTimeout(() => loadNextQuestion(), 1400);
@@ -722,7 +748,7 @@
       }
       listEl.innerHTML = players.map((p, idx) => {
         const medal = idx === 0 ? "🥇" : (idx === 1 ? "🥈" : (idx === 2 ? "🥉" : `#${idx + 1}`));
-        const highlight = p.name === playerProfile.name ? "bg-sky-50 border-sky-300" : "bg-slate-50 border-slate-100";
+        const highlight = p.name === playerProfile.name ? "bg-blue-50 border-blue-300" : "bg-slate-50 border-slate-100";
         return `
           <div class="flex items-center justify-between p-3 rounded-2xl border ${highlight}">
             <div class="flex items-center gap-3">
@@ -732,14 +758,13 @@
                 <p class="text-[10px] text-slate-500">${p.kelas} • ${p.solved || 0} istilah</p>
               </div>
             </div>
-            <span class="font-extrabold text-sm text-sky-600">${p.score} pts</span>
+            <span class="font-extrabold text-sm text-blue-600">${p.score} pts</span>
           </div>
         `;
       }).join("");
     }
 
     function openAdminModal() {
-      // Otomatis izinkan jika sudah login sebagai Guru / Operator di portal
       if (portalSession && ["Operator", "Guru", "Guru / Staf"].includes(portalSession.role)) {
         openModal("adminModal");
         return;
@@ -773,7 +798,7 @@
         db.collection("game_istilah_soal").add(newQ).then(() => {
           e.target.reset();
           closeModal("adminModal");
-          alert("✅ Soal baru berhasil disimpan ke Cloud Firestore!");
+          alert("✅ Pertanyaan baru berhasil disimpan ke Cloud Firestore!");
         }).catch((err) => {
           alert("Gagal menyimpan soal: " + err.message);
         }).finally(() => {
