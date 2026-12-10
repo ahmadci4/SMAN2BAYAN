@@ -9,6 +9,7 @@ const ASSETS_TO_CACHE = [
   './pilketos.html',
   './ekskul.html',
   './images/logo-sman2bayan.png'
+  './game-istilah.html'
 ];
 
 self.addEventListener('install', (event) => {
